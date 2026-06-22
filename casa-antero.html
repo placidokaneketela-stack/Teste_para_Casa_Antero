@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Antero — Petiscos & Vinhos, Caldas da Rainha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6EFE1;
+    --cream-deep:#EFE3CB;
+    --charcoal:#2A2118;
+    --terracotta:#C1502E;
+    --terracotta-deep:#9B3D22;
+    --azulejo:#1B4965;
+    --azulejo-light:#3E7793;
+    --wine:#6B1E2B;
+    --gold:#C99A3E;
+    --paper-line: rgba(42,33,24,0.10);
+    --shadow: 0 12px 30px rgba(42,33,24,0.14);
+    --radius: 4px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--cream);
+    color: var(--charcoal);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces', serif;
+    margin:0;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; }
+
+  .wrap{ max-width:1140px; margin:0 auto; padding:0 24px; }
+  section{ padding:88px 0; position:relative; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:12px;
+    color:var(--terracotta-deep);
+    margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--terracotta-deep);
+  }
+  .section-title{ font-size: clamp(28px,4vw,42px); max-width: 620px; }
+  .section-sub{ max-width:560px; color:#5b5145; margin-top:14px; font-size:16px; }
+
+  /* ===== Azulejo motif ===== */
+  .azulejo-rule{
+    height:14px;
+    width:100%;
+    background-image: repeating-linear-gradient(135deg, var(--azulejo) 0 2px, transparent 2px 14px),
+                       repeating-linear-gradient(45deg, var(--azulejo) 0 2px, transparent 2px 14px);
+    background-size:14px 14px;
+    opacity:.55;
+  }
+  .tile-corner{
+    position:absolute; width:64px; height:64px; opacity:.5; pointer-events:none;
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background: rgba(246,239,225,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .nav{
+    max-width:1140px; margin:0 auto; padding:16px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:50%;
+    background: var(--terracotta);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--cream); font-family:'Fraunces',serif; font-weight:700; font-size:18px;
+    flex-shrink:0;
+  }
+  .brand-name{ font-size:20px; line-height:1; }
+  .brand-name span{ display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--terracotta-deep); text-transform:uppercase; margin-top:3px; font-weight:500;}
+  nav.links{ display:flex; gap:30px; font-size:14.5px; font-weight:500; }
+  nav.links a{ text-decoration:none; position:relative; padding-bottom:4px; }
+  nav.links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:2px; background:var(--terracotta);
+    transition:width .25s ease;
+  }
+  nav.links a:hover::after{ width:100%; }
+  .nav-cta{
+    background:var(--azulejo); color:#fff; border:none; padding:11px 20px;
+    border-radius:var(--radius); font-size:14px; font-weight:600;
+    text-decoration:none; display:inline-block;
+  }
+  .nav-cta:hover{ background:var(--azulejo-light); }
+  .burger{ display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px; }
+  .burger span{ width:24px; height:2px; background:var(--charcoal); display:block; }
+  .mobile-menu{ display:none; flex-direction:column; padding:0 24px 20px; gap:14px; }
+  .mobile-menu a{ text-decoration:none; font-weight:500; }
+
+  @media (max-width:860px){
+    nav.links, .nav-cta{ display:none; }
+    .burger{ display:flex; }
+    .mobile-menu.open{ display:flex; }
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;
+    padding:90px 0 70px;
+    overflow:hidden;
+    background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.1fr .9fr; gap:50px; align-items:center;
+  }
+  .rating-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#fff; border:1px solid var(--paper-line);
+    padding:8px 14px; border-radius:30px; font-size:13.5px; font-weight:600;
+    box-shadow: var(--shadow); margin-bottom:24px;
+  }
+  .rating-pill .stars{ color:var(--gold); letter-spacing:1px; }
+  .hero h1{
+    font-size: clamp(40px, 6vw, 68px);
+    line-height:0.98;
+  }
+  .hero h1 em{ color:var(--terracotta); font-style:normal; }
+  .hero p.lead{
+    margin-top:22px; font-size:18px; color:#5b5145; max-width:480px;
+  }
+  .hero-actions{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+  .btn{
+    border:none; padding:15px 26px; border-radius:var(--radius);
+    font-weight:600; font-size:15px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{ background:var(--terracotta); color:#fff; }
+  .btn-primary:hover{ background:var(--terracotta-deep); }
+  .btn-ghost{ background:transparent; border:1.5px solid var(--charcoal); color:var(--charcoal); }
+  .btn-ghost:hover{ background:var(--charcoal); color:var(--cream); }
+
+  .hero-art{
+    position:relative; aspect-ratio: 4/5; border-radius:6px;
+    background: linear-gradient(160deg, var(--wine) 0%, var(--terracotta-deep) 55%, var(--gold) 100%);
+    box-shadow: var(--shadow);
+    display:flex; align-items:flex-end; padding:0;
+    overflow:hidden;
+  }
+  .hero-art img{ width:100%; height:100%; object-fit:cover; object-position:center; }
+  .hero-meta{
+    position:absolute; bottom:18px; left:18px; right:18px;
+    background:rgba(42,33,24,0.78); color:#F6EFE1; padding:14px 16px; border-radius:4px;
+    font-size:13px; backdrop-filter:blur(3px);
+  }
+  .hero-meta strong{ font-family:'Fraunces',serif; font-size:16px; display:block; margin-bottom:2px;}
+
+  .hero-stats{
+    display:flex; gap:34px; margin-top:46px; padding-top:30px; border-top:1px solid var(--paper-line);
+    flex-wrap:wrap;
+  }
+  .hero-stats div strong{ display:block; font-size:26px; font-family:'Fraunces',serif; color:var(--terracotta-deep); }
+  .hero-stats div span{ font-size:12.5px; color:#5b5145; text-transform:uppercase; letter-spacing:.06em; }
+
+  /* ===== About strip ===== */
+  .about-strip{ background:var(--charcoal); color:var(--cream); padding:50px 0; }
+  .about-strip .wrap{ display:grid; grid-template-columns:repeat(4,1fr); gap:30px; }
+  .about-strip .item .eyebrow{ color:var(--gold); }
+  .about-strip .item .eyebrow::before{ background:var(--gold); }
+  .about-strip .item p{ margin:0; font-size:15px; }
+  @media (max-width:860px){ .about-strip .wrap{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px){ .about-strip .wrap{ grid-template-columns:1fr; } }
+
+  /* ===== Ambiance banner ===== */
+  .ambiance-banner{
+    position:relative; height:340px; overflow:hidden;
+  }
+  .ambiance-banner img{ width:100%; height:100%; object-fit:cover; filter:saturate(1.05) contrast(1.03); }
+  .ambiance-banner::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(42,33,24,0.05) 0%, rgba(42,33,24,0.75) 100%);
+  }
+  .ambiance-caption{
+    position:absolute; bottom:26px; left:0; right:0; text-align:center; color:#F6EFE1; z-index:2;
+  }
+  .ambiance-caption .eyebrow{ color:var(--gold); justify-content:center; }
+  .ambiance-caption .eyebrow::before{ display:none; }
+  .ambiance-caption h3{ color:#fff; font-size:28px; }
+
+  .dish-thumb{
+    width:72px; height:72px; border-radius:6px; object-fit:cover; flex-shrink:0;
+    box-shadow:0 4px 10px rgba(42,33,24,0.18);
+  }
+
+  .menu-tabs{ display:flex; gap:10px; margin:34px 0 30px; flex-wrap:wrap; }
+  .menu-tab{
+    border:1.5px solid var(--paper-line); background:#fff; padding:9px 18px;
+    border-radius:30px; font-size:13.5px; font-weight:600; color:#5b5145;
+  }
+  .menu-tab.active{ background:var(--charcoal); color:var(--cream); border-color:var(--charcoal); }
+  .menu-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  @media (max-width:760px){ .menu-grid{ grid-template-columns:1fr; } }
+  .dish{
+    background:#fff; border:1px solid var(--paper-line); border-radius:6px;
+    padding:20px 22px; display:flex; justify-content:space-between; gap:14px;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .dish:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .dish-info h4{ font-size:18px; display:flex; align-items:center; gap:8px; }
+  .badge{
+    font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase;
+    background:var(--terracotta); color:#fff; padding:3px 7px; border-radius:3px; letter-spacing:.04em;
+  }
+  .dish-info p{ margin:8px 0 0; font-size:14px; color:#5b5145; max-width:280px; }
+  .dish-price{ font-family:'JetBrains Mono',monospace; font-weight:500; font-size:16px; color:var(--azulejo); white-space:nowrap; }
+  .hidden{ display:none !important; }
+
+  /* ===== Reservas ===== */
+  .reserve-section{ background:var(--cream-deep); }
+  .reserve-grid{ display:grid; grid-template-columns: .9fr 1.1fr; gap:50px; align-items:start; }
+  @media (max-width:860px){ .reserve-grid{ grid-template-columns:1fr; } }
+  .info-card{
+    background:var(--azulejo); color:#fff; border-radius:6px; padding:32px 28px;
+  }
+  .info-card h3{ font-size:22px; color:#fff; }
+  .info-card .row{ display:flex; gap:14px; margin-top:20px; font-size:14.5px; align-items:flex-start; }
+  .info-card .row .ico{ width:20px; flex-shrink:0; opacity:.85; }
+  .info-card hr{ border:none; border-top:1px solid rgba(255,255,255,0.2); margin:24px 0; }
+
+  form{ background:#fff; border-radius:6px; padding:34px; box-shadow:var(--shadow); }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:520px){ .form-row{ grid-template-columns:1fr; } }
+  .field{ margin-bottom:18px; }
+  .field label{ font-size:13px; font-weight:600; display:block; margin-bottom:7px; color:#5b5145; }
+  .field input, .field select, .field textarea{
+    width:100%; padding:12px 14px; border:1.5px solid var(--paper-line); border-radius:4px;
+    font-family:'Inter',sans-serif; font-size:14.5px; background:var(--cream); color:var(--charcoal);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:2px solid var(--terracotta); outline-offset:1px;
+  }
+  .field textarea{ resize:vertical; min-height:80px; }
+  .submit-btn{
+    width:100%; background:var(--terracotta); color:#fff; border:none; padding:15px;
+    border-radius:4px; font-weight:700; font-size:15.5px; margin-top:6px;
+  }
+  .submit-btn:hover{ background:var(--terracotta-deep); }
+  .confirm-msg{
+    margin-top:16px; padding:14px 16px; border-radius:4px; font-size:14px;
+    background:#E6F0E4; color:#2E5A2A; border:1px solid #BFDDBB; display:none;
+  }
+  .confirm-msg.show{ display:block; }
+
+  /* ===== Encomendar ===== */
+  .order-section{ background:var(--cream); }
+  .order-grid{ display:grid; grid-template-columns: 1.5fr 1fr; gap:40px; align-items:flex-start; }
+  @media (max-width:860px){ .order-grid{ grid-template-columns:1fr; } }
+  .order-list{ display:flex; flex-direction:column; gap:14px; }
+  .order-item{
+    display:flex; justify-content:space-between; align-items:center; gap:14px;
+    background:#fff; border:1px solid var(--paper-line); border-radius:6px; padding:16px 18px;
+  }
+  .order-item h4{ font-size:16px; }
+  .order-item .meta{ font-size:13px; color:#5b5145; margin-top:4px; }
+  .qty-control{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .qty-control button{
+    width:30px; height:30px; border-radius:50%; border:1.5px solid var(--charcoal);
+    background:#fff; font-size:16px; font-weight:700; line-height:1;
+  }
+  .qty-control button:hover{ background:var(--charcoal); color:#fff; }
+  .qty-control span{ min-width:18px; text-align:center; font-family:'JetBrains Mono',monospace; font-weight:600; }
+  .item-price{ font-family:'JetBrains Mono',monospace; color:var(--azulejo); min-width:64px; text-align:right; }
+
+  .cart-card{
+    background:var(--charcoal); color:var(--cream); border-radius:6px; padding:28px;
+    position:sticky; top:100px;
+  }
+  .cart-card h3{ color:var(--cream); font-size:20px; }
+  .cart-empty{ font-size:14px; color:#bdb19f; margin-top:14px; }
+  .cart-line{ display:flex; justify-content:space-between; font-size:14px; margin-top:12px; gap:10px; }
+  .cart-line span:first-child{ color:#E5DAC4; }
+  .cart-total{
+    display:flex; justify-content:space-between; margin-top:18px; padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.18); font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:600;
+  }
+  .toggle-group{ display:flex; gap:8px; margin:20px 0 14px; }
+  .toggle-btn{
+    flex:1; padding:10px; border-radius:4px; border:1.5px solid rgba(255,255,255,0.25);
+    background:transparent; color:var(--cream); font-size:13px; font-weight:600;
+  }
+  .toggle-btn.active{ background:var(--terracotta); border-color:var(--terracotta); }
+  .cart-field{ margin-top:12px; }
+  .cart-field label{ font-size:12px; color:#bdb19f; display:block; margin-bottom:5px; }
+  .cart-field input, .cart-field textarea{
+    width:100%; padding:10px 12px; border-radius:4px; border:none; background:#3a3024; color:var(--cream); font-size:13.5px;
+  }
+  .send-order{
+    width:100%; background:var(--gold); color:var(--charcoal); border:none; padding:14px;
+    border-radius:4px; font-weight:700; margin-top:18px; font-size:15px;
+  }
+  .send-order:disabled{ opacity:.4; }
+  .send-order:not(:disabled):hover{ background:#dcb15a; }
+
+  /* ===== Reviews ===== */
+  .reviews-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:36px;}
+  @media (max-width:860px){ .reviews-grid{ grid-template-columns:1fr; } }
+  .review-card{ background:#fff; border:1px solid var(--paper-line); border-radius:6px; padding:24px; }
+  .review-card .stars{ color:var(--gold); font-size:14px; margin-bottom:10px; }
+  .review-card p{ font-size:14.5px; color:#3d352b; }
+  .review-card .who{ margin-top:14px; font-size:13px; font-weight:600; color:var(--terracotta-deep); }
+
+  /* ===== Footer ===== */
+  footer{ background:var(--charcoal); color:var(--cream); padding:64px 0 30px; }
+  .footer-grid{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:40px; }
+  @media (max-width:760px){ .footer-grid{ grid-template-columns:1fr; gap:32px; } }
+  footer h4{ color:var(--cream); font-size:16px; margin-bottom:14px; }
+  footer p, footer a{ font-size:14px; color:#cfc4ad; text-decoration:none; }
+  footer .map-embed{ border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); height:180px; }
+  footer .map-embed iframe{ width:100%; height:100%; border:0; filter:grayscale(.2) contrast(1.05); }
+  .footer-bottom{
+    margin-top:50px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.12);
+    font-size:12.5px; color:#8c8170; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="brand-mark">CA</div>
+      <div class="brand-name">Casa Antero<span>Petiscos &amp; Vinhos</span></div>
+    </div>
+    <nav class="links">
+      <a href="#menu">Menu</a>
+      <a href="#reservas">Reservas</a>
+      <a href="#encomendar">Encomendar</a>
+      <a href="#criticas">Críticas</a>
+      <a href="#contactos">Contactos</a>
+    </nav>
+    <a href="#reservas" class="nav-cta">Reservar mesa</a>
+    <button class="burger" id="burgerBtn" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#menu">Menu</a>
+    <a href="#reservas">Reservas</a>
+    <a href="#encomendar">Encomendar</a>
+    <a href="#criticas">Críticas</a>
+    <a href="#contactos">Contactos</a>
+    <a href="#reservas" class="nav-cta" style="text-align:center;">Reservar mesa</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="rating-pill">
+        <span class="stars">★★★★★</span> 4,5 · 1 523 críticas · 15–20 € / pessoa
+      </div>
+      <h1>Petiscos com<br><em>alma</em> de Caldas.</h1>
+      <p class="lead">No coração de Caldas da Rainha, a Casa Antero serve petiscos, tapas e vinho a copo num ambiente acolhedor — do prato à mesa, sem pressa.</p>
+      <div class="hero-actions">
+        <a href="#reservas" class="btn btn-primary">Reservar mesa</a>
+        <a href="#encomendar" class="btn btn-ghost">Fazer encomenda</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>4,5</strong><span>Classificação Google</span></div>
+        <div><strong>1 523</strong><span>Críticas</span></div>
+        <div><strong>15–20€</strong><span>Por pessoa</span></div>
+        <div><strong>22:00</strong><span>Fecha hoje</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/1971-3%20Portugal%20Caldas%20da%20Rainha%20Frango%20Assado%20(50878469881).jpg" alt="Frango assado, especialidade de Caldas da Rainha" loading="lazy">
+      <div class="hero-meta">
+        <strong>Beco do Forno 9</strong>
+        Caldas da Rainha · Aberto agora · Fecha às 22:00
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="azulejo-rule"></div>
+
+<div class="azulejo-rule"></div>
+
+<div class="ambiance-banner">
+  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Largo%20Rainha%20D.%20Leonor.jpg" alt="Largo Rainha D. Leonor, Caldas da Rainha" loading="lazy">
+  <div class="ambiance-caption">
+    <div class="eyebrow">A nossa rua</div>
+    <h3>No coração de Caldas da Rainha.</h3>
+  </div>
+</div>
+
+<!-- ABOUT STRIP -->
+<section class="about-strip" style="padding-top:46px; padding-bottom:46px;">
+  <div class="wrap">
+    <div class="item">
+      <div class="eyebrow">Onde estamos</div>
+      <p>Beco do Forno 9, 2500-073<br>Caldas da Rainha</p>
+    </div>
+    <div class="item">
+      <div class="eyebrow">Horário</div>
+      <p>Seg–Dom · 12:00–15:00<br>e 19:00–22:00</p>
+    </div>
+    <div class="item">
+      <div class="eyebrow">Contacto</div>
+      <p>+351 911 762 388<br>Reservas e encomendas</p>
+    </div>
+    <div class="item">
+      <div class="eyebrow">Serviço</div>
+      <p>Comer no local · Take away<br>Entrega ao domicílio</p>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="wrap">
+    <div class="eyebrow">A nossa mesa</div>
+    <h2 class="section-title">Petiscos para partilhar, à boa maneira portuguesa.</h2>
+    <p class="section-sub">Tudo pensado para a mesa: peça um petisco, peça três, peça um copo de vinho e fique. Os favoritos da casa estão marcados.</p>
+
+    <div class="menu-tabs" id="menuTabs">
+      <button class="menu-tab active" data-cat="todos">Todos</button>
+      <button class="menu-tab" data-cat="petiscos">Petiscos</button>
+      <button class="menu-tab" data-cat="pratos">Pratos</button>
+      <button class="menu-tab" data-cat="sobremesas">Sobremesas</button>
+      <button class="menu-tab" data-cat="bebidas">Bebidas</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+</section>
+
+<div class="azulejo-rule"></div>
+
+<!-- RESERVAS -->
+<section id="reservas" class="reserve-section">
+  <div class="wrap">
+    <div class="eyebrow">Reservas</div>
+    <h2 class="section-title">Guarde a sua mesa em segundos.</h2>
+    <p class="section-sub">Preencha os dados e confirmamos consigo por WhatsApp ou telefone. Para grupos de 7 ou mais, ligue-nos diretamente para garantir lugar.</p>
+
+    <div class="reserve-grid" style="margin-top:36px;">
+      <div class="info-card">
+        <h3>Antes de reservar</h3>
+        <div class="row"><div class="ico">⏱</div><div>Mantemos a mesa por 15 minutos após a hora marcada.</div></div>
+        <div class="row"><div class="ico">👥</div><div>Grupos com mais de 6 pessoas: contacte-nos por telefone.</div></div>
+        <div class="row"><div class="ico">🌤</div><div>Esplanada sujeita a disponibilidade e condições meteorológicas.</div></div>
+        <hr>
+        <div class="row"><div class="ico">📍</div><div>Beco do Forno 9, 2500-073 Caldas da Rainha</div></div>
+        <div class="row"><div class="ico">📞</div><div>+351 911 762 388</div></div>
+      </div>
+
+      <form id="reserveForm">
+        <div class="form-row">
+          <div class="field">
+            <label for="rName">Nome</label>
+            <input type="text" id="rName" required placeholder="O seu nome">
+          </div>
+          <div class="field">
+            <label for="rPhone">Telefone</label>
+            <input type="tel" id="rPhone" required placeholder="9XX XXX XXX">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="rDate">Data</label>
+            <input type="date" id="rDate" required>
+          </div>
+          <div class="field">
+            <label for="rTime">Hora</label>
+            <input type="time" id="rTime" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="rPeople">Número de pessoas</label>
+            <select id="rPeople">
+              <option>1 pessoa</option>
+              <option selected>2 pessoas</option>
+              <option>3 pessoas</option>
+              <option>4 pessoas</option>
+              <option>5 pessoas</option>
+              <option>6 pessoas</option>
+              <option>7+ pessoas (ligar)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rZone">Preferência</label>
+            <select id="rZone">
+              <option>Sem preferência</option>
+              <option>Interior</option>
+              <option>Esplanada</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rNotes">Observações (opcional)</label>
+          <textarea id="rNotes" placeholder="Alergias, ocasião especial, etc."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Confirmar reserva via WhatsApp</button>
+        <div class="confirm-msg" id="reserveConfirm">Reserva preparada — vai abrir o WhatsApp para confirmar diretamente com a Casa Antero.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ENCOMENDAR -->
+<section id="encomendar" class="order-section">
+  <div class="wrap">
+    <div class="eyebrow">Encomendar</div>
+    <h2 class="section-title">Take away ou entrega — escolha os seus petiscos.</h2>
+    <p class="section-sub">Monte a sua encomenda abaixo. No final, enviamos o pedido por WhatsApp diretamente para a cozinha.</p>
+
+    <div class="order-grid" style="margin-top:36px;">
+      <div class="order-list" id="orderList"></div>
+
+      <div class="cart-card">
+        <h3>O seu pedido</h3>
+        <div id="cartLines"><p class="cart-empty">Ainda não adicionou nenhum petisco.</p></div>
+        <div class="cart-total"><span>Total</span><span id="cartTotal" class="mono">0,00 €</span></div>
+
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-mode="takeaway">Take away</button>
+          <button class="toggle-btn" data-mode="delivery">Entrega</button>
+        </div>
+
+        <div class="cart-field">
+          <label for="cName">Nome</label>
+          <input type="text" id="cName" placeholder="O seu nome">
+        </div>
+        <div class="cart-field">
+          <label for="cPhone">Telefone</label>
+          <input type="tel" id="cPhone" placeholder="9XX XXX XXX">
+        </div>
+        <div class="cart-field" id="addressField">
+          <label for="cAddress">Endereço de entrega</label>
+          <input type="text" id="cAddress" placeholder="Rua, número, Caldas da Rainha">
+        </div>
+
+        <button class="send-order" id="sendOrderBtn" disabled>Enviar pedido via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="azulejo-rule"></div>
+
+<!-- CRITICAS -->
+<section id="criticas">
+  <div class="wrap">
+    <div class="eyebrow">O que dizem</div>
+    <h2 class="section-title">1 523 críticas, 4,5 estrelas.</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>Recebidos com simpatia e comida deliciosa — destacam o bife com molho de café e o peixe frito na perfeição.</p>
+        <div class="who">Armando Ferri, Guia Local</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>Grupo de sete pessoas bem recebido na esplanada, com staff atencioso mesmo entre línguas diferentes.</p>
+        <div class="who">Phill Poland, Guia Local</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>Preço muito acessível para a qualidade da comida, num espaço acolhedor e tipicamente português.</p>
+        <div class="who">Marta Malato, Guia Local</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contactos">
+  <div class="wrap footer-grid">
+    <div>
+      <h4>Casa Antero</h4>
+      <p>Beco do Forno 9<br>2500-073 Caldas da Rainha<br>Portugal</p>
+      <p style="margin-top:14px;">+351 911 762 388</p>
+    </div>
+    <div>
+      <h4>Horário</h4>
+      <p>Segunda a Domingo<br>12:00 – 15:00<br>19:00 – 22:00</p>
+    </div>
+    <div>
+      <h4>Encontre-nos</h4>
+      <div class="map-embed">
+        <iframe loading="lazy" src="https://www.google.com/maps?q=Beco+do+Forno+9,+2500-073+Caldas+da+Rainha,+Portugal&output=embed"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Casa Antero · Petiscos &amp; Vinhos</span>
+    <span>Site não oficial — dados públicos do Google Maps</span>
+  </div>
+</footer>
+
+<script>
+  // ---- Mobile menu ----
+  document.getElementById('burgerBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+  document.querySelectorAll('#mobileMenu a').forEach(a => a.addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.remove('open');
+  }));
+
+  // ---- Menu data ----
+  const MENU = [
+    {id:1, name:"Ovos Rotos", cat:"petiscos", price:7.50, desc:"Ovos rotos com chouriço e batata palha.", popular:true},
+    {id:2, name:"Moelas Estufadas", cat:"petiscos", price:6.50, desc:"Moelas estufadas em vinho e especiarias.", popular:true},
+    {id:3, name:"Pataniscas de Bacalhau", cat:"petiscos", price:7.00, desc:"Quatro unidades, fritas na hora."},
+    {id:4, name:"Croquetes de Carne", cat:"petiscos", price:5.50, desc:"Seis unidades, com mostarda da casa."},
+    {id:5, name:"Queijo da Serra com Mel", cat:"petiscos", price:6.00, desc:"Queijo amanteigado, mel de flores."},
+    {id:6, name:"Presunto de Porco Preto", cat:"petiscos", price:8.50, desc:"Corte fino, servido à temperatura ideal."},
+    {id:7, name:"Rissóis de Camarão", cat:"petiscos", price:6.50, desc:"Seis unidades, recheio cremoso."},
+    {id:8, name:"Polvo à Lagareiro", cat:"pratos", price:16.00, desc:"Polvo grelhado, batata a murro, azeite."},
+    {id:9, name:"Bifinhos de Vitela", cat:"pratos", price:11.50, desc:"Com mostarda e cogumelos salteados."},
+    {id:10, name:"Bacalhau à Brás", cat:"pratos", price:12.50, desc:"Clássico português, batata palha e ovo."},
+    {id:11, name:"Carne de Porco à Alentejana", cat:"pratos", price:11.00, desc:"Porco e amêijoas, coentros frescos."},
+    {id:12, name:"Pudim Abade de Priscos", cat:"sobremesas", price:4.00, desc:"Receita tradicional, toucinho e vinho do Porto."},
+    {id:13, name:"Tarte de Maçã Caseira", cat:"sobremesas", price:4.50, desc:"Feita diariamente, servida morna."},
+    {id:14, name:"Vinho a Copo", cat:"bebidas", price:2.50, desc:"Tinto ou branco, selecção da casa."},
+    {id:15, name:"Cerveja Nacional", cat:"bebidas", price:2.00, desc:"Sagres ou Super Bock."},
+    {id:16, name:"Sumo Natural", cat:"bebidas", price:3.00, desc:"Feito na hora, sabor à escolha."},
+  ];
+
+  // ---- Render menu (display section) ----
+  const menuGrid = document.getElementById('menuGrid');
+  function renderMenu(filter){
+    menuGrid.innerHTML = '';
+    MENU.filter(d => filter==='todos' || d.cat===filter).forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'dish';
+      el.innerHTML = `
+        <div class="dish-info">
+          <h4>${d.name} ${d.popular ? '<span class="badge">Popular</span>' : ''}</h4>
+          <p>${d.desc}</p>
+        </div>
+        <div class="dish-price">${d.price.toFixed(2).replace('.',',')} €</div>`;
+      menuGrid.appendChild(el);
+    });
+  }
+  renderMenu('todos');
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderMenu(tab.dataset.cat);
+    });
+  });
+
+  // ---- Order / cart ----
+  const orderList = document.getElementById('orderList');
+  const cart = {}; // id -> qty
+
+  function renderOrderList(){
+    orderList.innerHTML = '';
+    MENU.forEach(d => {
+      const qty = cart[d.id] || 0;
+      const row = document.createElement('div');
+      row.className = 'order-item';
+      row.innerHTML = `
+        <div>
+          <h4>${d.name}</h4>
+          <div class="meta">${d.desc}</div>
+        </div>
+        <div class="qty-control">
+          <button type="button" data-action="minus" data-id="${d.id}">−</button>
+          <span id="qty-${d.id}">${qty}</span>
+          <button type="button" data-action="plus" data-id="${d.id}">+</button>
+        </div>
+        <div class="item-price">${d.price.toFixed(2).replace('.',',')} €</div>`;
+      orderList.appendChild(row);
+    });
+  }
+  renderOrderList();
+
+  orderList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const id = Number(btn.dataset.id);
+    const action = btn.dataset.action;
+    cart[id] = cart[id] || 0;
+    if(action === 'plus') cart[id]++;
+    if(action === 'minus') cart[id] = Math.max(0, cart[id]-1);
+    document.getElementById(`qty-${id}`).textContent = cart[id];
+    renderCart();
+  });
+
+  const cartLines = document.getElementById('cartLines');
+  const cartTotal = document.getElementById('cartTotal');
+  const sendOrderBtn = document.getElementById('sendOrderBtn');
+
+  function renderCart(){
+    const entries = Object.entries(cart).filter(([id, qty]) => qty > 0);
+    if(entries.length === 0){
+      cartLines.innerHTML = '<p class="cart-empty">Ainda não adicionou nenhum petisco.</p>';
+      cartTotal.textContent = '0,00 €';
+      sendOrderBtn.disabled = true;
+      return;
+    }
+    let total = 0;
+    cartLines.innerHTML = entries.map(([id, qty]) => {
+      const dish = MENU.find(d => d.id === Number(id));
+      const sub = dish.price * qty;
+      total += sub;
+      return `<div class="cart-line"><span>${qty}× ${dish.name}</span><span class="mono">${sub.toFixed(2).replace('.',',')} €</span></div>`;
+    }).join('');
+    cartTotal.textContent = total.toFixed(2).replace('.',',') + ' €';
+    sendOrderBtn.disabled = false;
+  }
+
+  // ---- Take away / delivery toggle ----
+  let orderMode = 'takeaway';
+  const addressField = document.getElementById('addressField');
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      orderMode = btn.dataset.mode;
+      addressField.style.display = orderMode === 'delivery' ? 'block' : 'none';
+    });
+  });
+
+  // ---- Send order via WhatsApp ----
+  const RESTAURANT_PHONE = '351911762388';
+
+  sendOrderBtn.addEventListener('click', () => {
+    const name = document.getElementById('cName').value.trim();
+    const phone = document.getElementById('cPhone').value.trim();
+    const address = document.getElementById('cAddress').value.trim();
+
+    if(!name || !phone){
+      alert('Por favor preencha o nome e o telefone antes de enviar o pedido.');
+      return;
+    }
+    if(orderMode === 'delivery' && !address){
+      alert('Por favor indique o endereço de entrega.');
+      return;
+    }
+
+    const entries = Object.entries(cart).filter(([id, qty]) => qty > 0);
+    let total = 0;
+    const lines = entries.map(([id, qty]) => {
+      const dish = MENU.find(d => d.id === Number(id));
+      const sub = dish.price * qty;
+      total += sub;
+      return `- ${qty}x ${dish.name} (${sub.toFixed(2).replace('.',',')} €)`;
+    }).join('\n');
+
+    const modeLabel = orderMode === 'delivery' ? 'Entrega' : 'Take away';
+    let message = `Novo pedido — Casa Antero\n\nCliente: ${name}\nTelefone: ${phone}\nTipo: ${modeLabel}\n`;
+    if(orderMode === 'delivery') message += `Endereço: ${address}\n`;
+    message += `\nItens:\n${lines}\n\nTotal: ${total.toFixed(2).replace('.',',')} €`;
+
+    const url = `https://wa.me/${RESTAURANT_PHONE}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+  });
+
+  // ---- Reservation form ----
+  document.getElementById('reserveForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('rName').value.trim();
+    const phone = document.getElementById('rPhone').value.trim();
+    const date = document.getElementById('rDate').value;
+    const time = document.getElementById('rTime').value;
+    const people = document.getElementById('rPeople').value;
+    const zone = document.getElementById('rZone').value;
+    const notes = document.getElementById('rNotes').value.trim();
+
+    let message = `Pedido de reserva — Casa Antero\n\nNome: ${name}\nTelefone: ${phone}\nData: ${date}\nHora: ${time}\nPessoas: ${people}\nPreferência: ${zone}`;
+    if(notes) message += `\nObservações: ${notes}`;
+
+    const url = `https://wa.me/${RESTAURANT_PHONE}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+
+    const confirmBox = document.getElementById('reserveConfirm');
+    confirmBox.classList.add('show');
+    setTimeout(() => confirmBox.classList.remove('show'), 6000);
+  });
+
+  // ---- Set min date to today ----
+  document.getElementById('rDate').min = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
